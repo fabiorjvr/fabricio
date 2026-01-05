@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String?  // Optional because of "guest/free" mode initially
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  children  Child[]
+}
+
+model Child {
+  id            String             @id @default(uuid())
+  userId        String?            // Optional for anonymous/guest sessions initially
+  user          User?              @relation(fields: [userId], references: [id])
+  name          String
+  birthDate     DateTime?
+  photoUrl      String
+  preferredName String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  
+  familyMembers FamilyMember[]
+  preferences   ChildPreferences?
+  contents      ContentGeneration[]
+}
+
+model FamilyMember {
+  id           String   @id @default(uuid())
+  childId      String
+  child        Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  type         String   // 'pai', 'mae', 'avo', 'pet', etc.
+  name         String
+  photoUrl     String?
+  relationship String?  // "Meu pai", "Meu cachorro"
+}
+
+model ChildPreferences {
+  id             String @id @default(uuid())
+  childId        String @unique
+  child          Child  @relation(fields: [childId], references: [id], onDelete: Cascade)
+  favoriteColor  String?
+  favoriteAnimal String?
+  favoriteTeam   String?
+  homeCity       String?
+  petName        String?
+}
+
+model ContentGeneration {
+  id          String   @id @default(uuid())
+  childId     String
+  child       Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  type        String   // 'pintura', 'alfabetizacao', 'matematica', 'logica'
+  moduleLevel String?  // 'iniciante', 'intermediario', 'avancado'
+  pdfUrl      String?
+  pages       Int      @default(0)
+  status      String   // 'pending', 'processing', 'completed', 'failed'
+  generatedAt DateTime @default(now())
+}

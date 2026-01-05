@@ -1,0 +1,14 @@
+node_modules/
+.next/
+dist/
+.env
+*.db
+*.db-journal
+backend/.env
+frontend/.env
+backend/prisma/dev.db
+backend/reports/
+backend/tests/fixtures/
+.trae/
+.DS_Store
+*.log

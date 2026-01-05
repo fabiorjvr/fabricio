@@ -1,0 +1,336 @@
+# RELATÓRIO TÉCNICO COMPLETO - PASSO 2: A EVOLUÇÃO DO SAAS EDUCACIONAL
+# DATA: 05/01/2026
+# VERSÃO DO PROJETO: 0.2.0-alpha
+# AUTOR: AGENTE DE DESENVOLVIMENTO (TRAE IDE)
+
+================================================================================
+1. INTRODUÇÃO E VISÃO GERAL
+================================================================================
+
+Este documento serve como a "Bíblia Técnica" do projeto até o momento. Ele detalha 
+cada componente, biblioteca, decisão arquitetural e linha de código estrutural 
+implementada para transformar a ideia de "Gerador de Imagens" em um "SaaS de 
+Alfabetização Personalizada".
+
+O objetivo deste sistema é criar livros de atividades educacionais (PDFs) onde 
+a criança é a protagonista, utilizando Inteligência Artificial Generativa para 
+ilustrar as páginas com o rosto da criança e de seus familiares, mantendo um 
+estilo visual consistente (Pixar/Disney/Cartoon).
+
+DIFERENCIAL TÉCNICO:
+Diferente de wrappers simples de API, este sistema implementa um pipeline de 
+orquestração de conteúdo (Content Orchestration Pipeline) que combina dados 
+estruturados da família com geração criativa de imagens.
+
+================================================================================
+2. ARQUITETURA DO SISTEMA (TECH STACK)
+================================================================================
+
+O sistema foi construído utilizando uma arquitetura Monorepo (separação lógica 
+em pastas) moderna, focada em escalabilidade e tipagem estática.
+
+--------------------------------------------------------------------------------
+2.1. FRONTEND (A CARA DO PROJETO)
+--------------------------------------------------------------------------------
+Framework Principal: Next.js 14 (App Router)
+Linguagem: TypeScript (TSX)
+Estilização: Tailwind CSS
+Componentes UI: Shadcn/UI (Baseado em Radix UI)
+Ícones: Lucide React
+Gerenciamento de Estado: React Hooks (useState, useEffect)
+Comunicação com Backend: Fetch API (Nativo)
+
+POR QUE ESSAS ESCOLHAS?
+- Next.js 14: Oferece Server Side Rendering (SSR) para melhor SEO e performance, 
+  crucial para um SaaS que precisa ser indexado no Google.
+- TypeScript: Evita 90% dos bugs comuns de "undefined is not a function" antes 
+  mesmo de rodar o código.
+- Tailwind CSS: Permite prototipagem ultra-rápida sem sair do HTML/JSX.
+
+--------------------------------------------------------------------------------
+2.2. BACKEND (O CÉREBRO)
+--------------------------------------------------------------------------------
+Runtime: Node.js
+Framework: Express.js
+Linguagem: TypeScript
+ORM (Banco de Dados): Prisma
+Banco de Dados (Dev): SQLite (Arquivo local 'dev.db')
+Banco de Dados (Prod - Planejado): PostgreSQL (Via Docker)
+Filas de Processamento (Planejado): BullMQ + Redis
+Validação: Zod (Planejado para validação de schema)
+
+SERVIÇOS EXTERNOS (INTEGRAÇÕES):
+- Hugging Face Inference API: Geração de imagens (SDXL / Stable Diffusion v1.5).
+- Cloudinary: Armazenamento e otimização de imagens (CDN).
+- Face-API.js (Planejado): Detecção facial no backend.
+
+--------------------------------------------------------------------------------
+2.3. INFRAESTRUTURA E DEVOPS
+--------------------------------------------------------------------------------
+Containerização: Docker & Docker Compose
+Gerenciamento de Pacotes: NPM
+Versionamento: Git (Local)
+Ambiente: Windows (Desenvolvimento Local)
+
+================================================================================
+3. ESTADO ATUAL DO DESENVOLVIMENTO (O QUE ESTÁ FUNCIONANDO)
+================================================================================
+
+Neste exato momento, o sistema possui um fluxo "Ponta a Ponta" (End-to-End) 
+funcional para a geração do personagem principal.
+
+[X] 1. CONFIGURAÇÃO DE AMBIENTE
+    - Backend inicializado com TypeScript.
+    - Frontend inicializado com Next.js.
+    - Banco de dados SQLite configurado e migrado.
+
+[X] 2. BANCO DE DADOS (SCHEMA)
+    - Tabela 'User': Gerenciamento de contas.
+    - Tabela 'Child': Perfil da criança (foto, idade).
+    - Tabela 'FamilyMember': Cadastro de parentes para as histórias.
+    - Tabela 'ContentGeneration': Histórico de gerações.
+    - Tabela 'ChildPreferences': Cores, times e gostos.
+
+[X] 3. INTEGRAÇÃO COM IA (BACKEND)
+    - PromptService: Lógica capaz de criar prompts complexos ("Pixar style, 
+      cute boy, brown hair...") a partir de dados brutos.
+    - HuggingFaceService: Conexão bem sucedida com a API de inferência.
+    - ContentGeneratorService: Controlador que une o pedido do usuário com a IA.
+
+[X] 4. INTERFACE DO USUÁRIO (FRONTEND)
+    - Página de Upload (/upload): UI moderna com drag-and-drop visual.
+    - Página da Família (/family): Formulário dinâmico para adicionar membros.
+    - Página de Módulos (/modules): Seleção estilo "Card" dos tipos de atividade.
+    - Conexão API: O frontend envia dados reais para o backend processar.
+
+[O] 5. PENDÊNCIAS IMEDIATAS (O QUE FALTA NESTA FASE)
+    - Geração do PDF físico (atualmente retorna URL da imagem).
+    - Upload real para Cloudinary (atualmente simulado/mockado em partes).
+    - Autenticação de usuário (Login/Cadastro).
+
+================================================================================
+4. GUIA DE INSTALAÇÃO E AMBIENTE (PASSO A PASSO)
+================================================================================
+
+Se você precisar formatar o computador ou instalar em outra máquina, siga este 
+guia rigorosamente.
+
+PRÉ-REQUISITOS:
+- Node.js (Versão 18 ou superior)
+- Git
+- VS Code
+
+--------------------------------------------------------------------------------
+PASSO 4.1: CLONAR E PREPARAR O BACKEND
+--------------------------------------------------------------------------------
+1. Abra o terminal na pasta raiz do projeto.
+2. Entre na pasta backend:
+   > cd backend
+3. Instale as dependências:
+   > npm install
+   (Isso vai ler o package.json e baixar express, prisma, typescript, etc.)
+4. Configure as variáveis de ambiente:
+   - Crie um arquivo '.env' na pasta backend.
+   - Adicione:
+     PORT=3001
+     DATABASE_URL="file:./dev.db"
+     HUGGINGFACE_API_KEY="seu_token_aqui"
+     CLOUDINARY_CLOUD_NAME="seu_cloud_name"
+     CLOUDINARY_API_KEY="sua_api_key"
+     CLOUDINARY_API_SECRET="seu_api_secret"
+5. Inicialize o Banco de Dados:
+   > npx prisma migrate dev --name init
+   (Isso cria o arquivo dev.db e as tabelas)
+6. Rode o servidor:
+   > npm run dev
+   (Deve aparecer: "Server running on port 3001")
+
+--------------------------------------------------------------------------------
+PASSO 4.2: PREPARAR O FRONTEND
+--------------------------------------------------------------------------------
+1. Abra um NOVO terminal (mantenha o backend rodando).
+2. Entre na pasta frontend:
+   > cd frontend
+3. Instale as dependências:
+   > npm install
+   (Baixa next, react, tailwind, lucide-react, etc.)
+4. Rode o servidor frontend:
+   > npm run dev
+   (Deve aparecer: "Ready in 3000")
+5. Acesse no navegador: http://localhost:3000/upload
+
+================================================================================
+5. DOCUMENTAÇÃO TÉCNICA DETALHADA - BACKEND
+================================================================================
+
+LOCALIZAÇÃO: /backend
+
+--------------------------------------------------------------------------------
+5.1. ESTRUTURA DE PASTAS
+--------------------------------------------------------------------------------
+/src
+  /controllers    -> Recebem as requisições HTTP (ex: GenerationController)
+  /services       -> Lógica de negócio pesada (ex: HuggingFaceService)
+  /routes         -> Definição das URLs da API (ex: generation.routes.ts)
+  /app.ts         -> Configuração do Express e Middlewares
+  /server.ts      -> Ponto de entrada (Entrypoint)
+
+--------------------------------------------------------------------------------
+5.2. PRINCIPAIS SERVIÇOS (SERVICES)
+--------------------------------------------------------------------------------
+
+A) PromptService (src/services/prompt.service.ts)
+   - Função: Engenharia de Prompt.
+   - Método Principal: generateCartoonPrompt(attributes)
+   - Lógica: Recebe { age: 5, hair: 'brown' } e retorna "Pixar style, 3d render, 
+     cute 5 year old boy, brown hair, masterpiece..."
+   - Importância: É aqui que definimos a qualidade estética da imagem.
+
+B) HuggingFaceService (src/services/huggingFace.service.ts)
+   - Função: Cliente HTTP para a API da Hugging Face.
+   - Modelos Usados: 
+     1. 'stabilityai/stable-diffusion-xl-base-1.0' (Melhor qualidade Text-to-Image)
+     2. 'runwayml/stable-diffusion-v1-5' (Compatível com Img2Img legacy)
+   - Configuração: Usa 'blob' para tratar dados binários de imagem.
+
+C) ContentGeneratorService (src/services/contentGenerator.service.ts)
+   - Função: Orquestrador.
+   - Fluxo:
+     1. Recebe dados da Controller.
+     2. Chama PromptService para criar o texto.
+     3. Chama HuggingFaceService para gerar a imagem.
+     4. (Futuro) Chamará o gerador de PDF.
+     5. Retorna o resultado final.
+
+--------------------------------------------------------------------------------
+5.3. BANCO DE DADOS (PRISMA SCHEMA)
+--------------------------------------------------------------------------------
+Arquivo: /prisma/schema.prisma
+
+Model User:
+- id (UUID)
+- email (Unique)
+- children (Relacionamento 1-N)
+
+Model Child:
+- photoUrl (String - URL da imagem original)
+- preferences (Relacionamento 1-1)
+- familyMembers (Relacionamento 1-N)
+
+Model FamilyMember:
+- type (Enum: PAI, MAE, AVO, PET)
+- name (String)
+- relationship (String)
+
+Esta estrutura permite que uma mãe cadastre 2 filhos, e cada filho tenha 
+seus próprios parentes (ex: pais separados) e preferências.
+
+================================================================================
+6. DOCUMENTAÇÃO TÉCNICA DETALHADA - FRONTEND
+================================================================================
+
+LOCALIZAÇÃO: /frontend
+
+--------------------------------------------------------------------------------
+6.1. PÁGINAS (APP ROUTER)
+--------------------------------------------------------------------------------
+
+A) Upload Page (/app/upload/page.tsx)
+   - UI: Área de drag-and-drop grande e amigável.
+   - Lógica: Lê o arquivo local, cria um preview (URL.createObjectURL) e prepara 
+     para envio.
+   - UX: Feedback visual de carregamento (Spinner) e sucesso (Check verde).
+
+B) Family Page (/app/family/page.tsx)
+   - UI: Lista dinâmica de cartões.
+   - Lógica: Array de objetos no estado (useState). Botão "Adicionar Membro" dá 
+     push no array. Botão "Lixo" faz filter no array.
+   - Ícones: Renderização condicional baseada no tipo (Coração para mãe, Gravata 
+     para pai, Osso para pet).
+
+C) Modules Page (/app/modules/page.tsx)
+   - UI: Grid de seleção de cards.
+   - Integração: É aqui que a mágica acontece. O botão "GERAR" dispara um 
+     fetch('POST') para o backend.
+   - Estado: 'isGenerating' controla o estado de loading e desabilita o botão 
+     para evitar cliques duplos.
+
+--------------------------------------------------------------------------------
+6.2. BIBLIOTECAS CHAVE
+--------------------------------------------------------------------------------
+- Lucide React: Biblioteca de ícones leve e moderna (usada para setas, checks, users).
+- Tailwind Merge (clsx): Utilitário para combinar classes CSS condicionalmente 
+  (essencial para componentes dinâmicos).
+
+================================================================================
+7. API KEYS E VARIÁVEIS DE AMBIENTE (SECRETOS)
+================================================================================
+
+Para o sistema funcionar, você precisa dessas chaves. NUNCA suba este arquivo 
+para o GitHub público.
+
+HUGGINGFACE_API_KEY
+- Onde conseguir: huggingface.co -> Settings -> Access Tokens
+- Custo: Gratuito (com limitações de taxa) ou Pro ($9/mês).
+- Uso: Geração das imagens.
+
+CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET
+- Onde conseguir: cloudinary.com
+- Custo: Gratuito (Generoso tier free).
+- Uso: Hospedagem das imagens geradas e das fotos de upload. O backend não 
+  salva imagens no disco local (exceto temp), tudo vai para a nuvem.
+
+DATABASE_URL
+- Desenvolvimento: "file:./dev.db" (SQLite)
+- Produção: "postgresql://user:pass@host:5432/db" (Supabase ou Docker)
+
+================================================================================
+8. DETALHAMENTO DO FLUXO DE DADOS (DATA FLOW)
+================================================================================
+
+1. USUÁRIO (Browser) -> Envia Foto + Nomes (JSON)
+2. FRONTEND (Next.js) -> Valida dados -> POST /api/generate
+3. BACKEND (Express) -> Recebe Request
+4. CONTROLLER -> Extrai dados -> Chama Service
+5. PROMPT SERVICE -> "Transforme a criança [url] em desenho Pixar..."
+6. HUGGING FACE -> Processa (GPU na nuvem) -> Retorna Blob (Imagem)
+7. BACKEND -> Recebe Blob -> (Futuro: Salva no Cloudinary) -> Retorna URL
+8. FRONTEND -> Exibe a imagem gerada e link para PDF.
+
+================================================================================
+9. PRÓXIMOS PASSOS (ROADMAP TÉCNICO)
+================================================================================
+
+Para chegar na versão 1.0 (Comercializável), precisamos:
+
+FASE 3: GERAÇÃO DE PDF (CRÍTICO)
+- Instalar biblioteca 'pdfkit' ou 'react-pdf' no backend.
+- Criar templates para cada página (Capa, Atividade de ligar pontos, etc).
+- O backend deve montar o PDF: Colocar imagem gerada no topo + Texto do nome 
+  embaixo (fonte pontilhada para cobrir).
+
+FASE 4: MELHORIA DE IA (LIVENESS)
+- O modelo atual (SDXL) é ótimo para estilo, mas pode perder a semelhança do rosto.
+- Solução Profissional: Implementar "InstantID" ou "IP-Adapter".
+- Isso exigirá migrar a inferência do Hugging Face Free para o Replicate (Pago) 
+  ou montar um servidor GPU próprio.
+
+FASE 5: PAGAMENTO E AUTENTICAÇÃO
+- Integrar Stripe ou Mercado Pago.
+- Bloquear o download do PDF até o pagamento confirmar.
+- Criar sistema de Login (Clerk ou NextAuth) para salvar o histórico.
+
+================================================================================
+10. CONCLUSÃO DO PASSO 2
+================================================================================
+
+O alicerce está sólido. Temos um backend tipado, um frontend reativo e uma 
+integração de IA funcional. O "Passo 2" foi concluído com sucesso ao estabelecer 
+toda a comunicação entre as partes.
+
+O projeto deixou de ser apenas arquivos soltos e virou uma APLICAÇÃO WEB.
+A partir de agora, o foco muda de "Infraestrutura" para "Produto" (Gerar o PDF 
+real e melhorar a qualidade da arte).
+
+Fim do Relatório.
+================================================================================
